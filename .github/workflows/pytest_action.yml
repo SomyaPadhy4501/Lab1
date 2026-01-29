@@ -1,0 +1,43 @@
+name: Testing with Pytest
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: 3.8
+
+    - name: Install dependencies
+      run: pip install -r requirements.txt
+
+    - name: Run Tests and Generate XML Report
+      run: pytest test/test_pytest.py --junitxml=pytest-report.xml
+      continue-on-error: false
+
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v4
+      with:
+        name: pytest-results
+        path: pytest-report.xml
+
+    - name: Notify on Success
+      if: success()
+      run: echo "Pytest tests passed successfully"
+
+    - name: Notify on Failure
+      if: failure()
+      run: echo "Pytest tests failed"
